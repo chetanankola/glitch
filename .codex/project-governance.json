@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "projectName": "Local llm - with turboquant",
+  "projectPath": "/Users/chetanankola/src/Local llm - with turboquant",
+  "projectType": "folder",
+  "description": "Working repo for Local llm - with turboquant.",
+  "managedBy": "Codex iPhone Command Center",
+  "backendMode": "none",
+  "runbookPath": ".codex/project-runbook.json",
+  "governanceRules": {
+    "sourceOfTruth": "Codex iPhone Command Center",
+    "requiredFiles": [
+      ".codex/project-runbook.json",
+      ".codex/project-governance.json"
+    ],
+    "backendLifecycle": "All local backends must be started, restarted, or stopped via Codex command center.",
+    "portAllocation": "All local backend ports must be allocated from scripts/services.registry.json.",
+    "codexInstruction": "Read .codex/project-runbook.json and .codex/project-governance.json before changing backend, deployment, or infrastructure.",
+    "tailnetTransport": "Phone-to-Mac control happens over the user's Tailscale tailnet."
+  },
+  "services": [],
+  "codexInstructions": [
+    "Read .codex/project-runbook.json before taking action.",
+    "Read .codex/project-governance.json before changing backend, deployment target, or ports.",
+    "If a local backend is needed, register it through the command center so port allocation stays unique.",
+    "If the backend moves to Cloudflare or another external platform, update backendMode and deployment notes here before changing runtime wiring."
+  ],
+  "runbookPresent": true,
+  "lastSyncedAt": "2026-03-26T16:17:05.337563Z"
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "title": "Local llm - with turboquant Runbook",
+  "summary": "Project operating runbook governed by Codex Command Center. Read .codex/project-governance.json before backend or infrastructure changes.",
+  "primaryActionID": "review-governance",
+  "actions": [
+    {
+      "id": "review-governance",
+      "title": "Review Governance",
+      "subtitle": "Inspect the project governance and runbook before changing services.",
+      "icon": "doc.text",
+      "kind": "shell",
+      "command": "cat .codex/project-governance.json && printf '\n\n' && cat .codex/project-runbook.json",
+      "timeoutMs": 15000,
+      "executionMode": "direct-then-codex",
+      "showInQuickActions": false
+    }
+  ]
+}
