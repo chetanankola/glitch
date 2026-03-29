@@ -1,0 +1,32 @@
+<svg width="480" height="140" viewBox="0 0 480 140" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @keyframes glitchTop { 0%,87% { transform: translate(0,0); clip-path: inset(0 0 50% 0); } 88% { transform: translate(8px,-3px); clip-path: inset(0 0 50% 0); } 89.5% { transform: translate(-5px,2px); clip-path: inset(0 0 60% 0); } 91% { transform: translate(4px,0); clip-path: inset(10% 0 50% 0); } 93% { transform: translate(0,0); clip-path: inset(0 0 50% 0); } 100% { transform: translate(0,0); clip-path: inset(0 0 50% 0); } }
+    @keyframes glitchBot { 0%,87% { transform: translate(0,0); clip-path: inset(50% 0 0 0); } 88% { transform: translate(-6px,2px); clip-path: inset(50% 0 0 0); } 89.5% { transform: translate(7px,-1px); clip-path: inset(40% 0 0 0); } 91% { transform: translate(-3px,0); clip-path: inset(50% 0 0 0); } 93% { transform: translate(0,0); clip-path: inset(50% 0 0 0); } 100% { transform: translate(0,0); clip-path: inset(50% 0 0 0); } }
+    @keyframes rgbSplit { 0%,85% { opacity: 0; } 88% { opacity: 0.65; } 93% { opacity: 0.65; } 94% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes scanBar { 0%,85% { opacity: 0; } 88% { opacity: 0.35; } 93% { opacity: 0.22; } 94% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes tagGlitch { 0%,92% { transform: translate(0,0); opacity: 0.8; } 93% { transform: translate(3px,0); opacity: 0.55; } 94.5% { transform: translate(-2px,0); opacity: 0.9; } 96% { transform: translate(0,0); opacity: 0.8; } 100% { transform: translate(0,0); opacity: 0.8; } }
+    .logo { font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace; font-size: 72px; font-weight: 700; letter-spacing: 0.12em; }
+    .tag { font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace; font-size: 17px; font-weight: 500; letter-spacing: 0.2em; }
+    .stable { fill: #111111; }
+    .glitch-i-top { fill: #111111; animation: glitchTop 3.5s infinite; }
+    .glitch-i-bot { fill: #111111; animation: glitchBot 3.5s infinite; }
+    .red-ghost { fill: #ff234f; animation: rgbSplit 3.5s infinite; }
+    .cyan-ghost { fill: #00bfd8; animation: rgbSplit 3.5s infinite 0.05s; }
+    .scan { fill: #ff234f; animation: scanBar 3.5s infinite; }
+    .tagline { fill: #2d2d2d; animation: tagGlitch 5s infinite; }
+  </style>
+  <rect width="480" height="140" fill="#f6f2ee" rx="12"/>
+  <g transform="translate(42, 80)">
+    <text class="logo stable">GL</text>
+    <g transform="translate(126, 0)">
+      <text class="logo red-ghost" x="-4" y="-3">I</text>
+      <text class="logo cyan-ghost" x="4" y="3">I</text>
+      <text class="logo glitch-i-top">I</text>
+      <text class="logo glitch-i-bot">I</text>
+      <rect class="scan" x="-2" y="-58" width="42" height="5" rx="1"/>
+      <rect class="scan" x="-2" y="-10" width="42" height="3" rx="1" opacity="0.3"/>
+    </g>
+    <text class="logo stable" x="166" y="0">TCH</text>
+  </g>
+  <text class="tag tagline" x="48" y="120">n0 cl0ud. just s1licon.</text>
+</svg>

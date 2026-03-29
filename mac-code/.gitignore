@@ -1,0 +1,13 @@
+__pycache__/
+.venv/
+*.pyc
+*.pyo
+picoclaw/
+*.gguf
+.DS_Store
+.env
+*.log
+*.json
+!config.example.json
+/conversations/
+research/

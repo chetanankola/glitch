@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050505;
+    --surface: #0a0a0c;
+    --surface-strong: #101014;
+    --border: rgba(255, 255, 255, 0.08);
+    --ink: #f2f2ee;
+    --muted: #868686;
+    --accent: #ff003c;
+    --accent-cyan: #00e4ff;
+    --accent-soft: rgba(255, 0, 60, 0.08);
+    --good: #f2f2ee;
+    --good-soft: rgba(255, 255, 255, 0.06);
+    --user: #141418;
+    --assistant: #0d0d10;
+    --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  body[data-theme="light"] {
+    --bg: #f4f2ee;
+    --surface: #f7f5f1;
+    --surface-strong: #ffffff;
+    --border: rgba(0, 0, 0, 0.08);
+    --ink: #111111;
+    --muted: #6f6a66;
+    --accent: #ff003c;
+    --accent-cyan: #00b7d1;
+    --accent-soft: rgba(255, 0, 60, 0.08);
+    --good: #111111;
+    --good-soft: rgba(0, 0, 0, 0.05);
+    --user: rgba(255, 0, 60, 0.05);
+    --assistant: #ffffff;
+    --shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: "IBM Plex Mono", "SF Mono", "Fira Code", "Cascadia Code", "JetBrains Mono", monospace;
+    color: var(--ink);
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at top left, rgba(255, 0, 60, 0.08), transparent 28%),
+      radial-gradient(circle at top right, rgba(0, 228, 255, 0.08), transparent 24%),
+      linear-gradient(180deg, #08080a 0%, #030304 100%);
+  }
+
+  body[data-theme="light"] {
+    background-image:
+      radial-gradient(circle at top left, rgba(255, 0, 60, 0.06), transparent 26%),
+      radial-gradient(circle at top right, rgba(0, 183, 209, 0.06), transparent 22%),
+      linear-gradient(180deg, #f7f4f0 0%, #eeebe6 100%);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.02) 0,
+      rgba(255, 255, 255, 0.02) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+    opacity: 0.2;
+  }
+
+  body[data-theme="light"]::before {
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.015) 0,
+      rgba(0, 0, 0, 0.015) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+    opacity: 0.15;
+  }
+
+  .app {
+    height: 100vh;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: none;
+    box-shadow: none;
+  }
+
+  .sidebar {
+    border-right: 1px solid #111;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    background: #080808;
+  }
+
+  body[data-theme="light"] .sidebar {
+    border-right: 1px solid rgba(0, 0, 0, 0.08);
+    background: #f1eeea;
+  }
+
+  .brand {
+    padding: 24px 20px 18px;
+    border-bottom: 1px solid #111;
+  }
+
+  body[data-theme="light"] .brand {
+    border-bottom-color: rgba(0, 0, 0, 0.08);
+    background: linear-gradient(180deg, #f5f2ee 0%, #ece7e2 100%);
+  }
+
+  .eyebrow {
+    display: none;
+  }
+
+  .brand-logo {
+    display: block;
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+  }
+
+  .brand-logo.light {
+    display: none;
+  }
+
+  body[data-theme="light"] .brand-logo.dark {
+    display: none;
+  }
+
+  body[data-theme="light"] .brand-logo.light {
+    display: block;
+  }
+
+  .new-thread-btn,
+  .composer button,
+  .toolbar-btn,
+  .thread-toggle {
+    border: none;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .new-thread-btn {
+    padding: 10px;
+    border-radius: 0;
+    background: transparent;
+    border: 1px solid rgba(255, 0, 60, 0.25);
+    color: var(--accent);
+    font: 500 11px "IBM Plex Mono", monospace;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .thread-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding-right: 0;
+  }
+
+  .thread-card {
+    display: block;
+    width: 100%;
+    appearance: none;
+    padding: 12px 16px;
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid #111;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    position: relative;
+  }
+
+  body[data-theme="light"] .thread-card {
+    border-bottom-color: rgba(0, 0, 0, 0.06);
+  }
+
+  .thread-card.active {
+    background: #0f0f0f;
+    border-color: #111;
+    box-shadow: none;
+  }
+
+  body[data-theme="light"] .thread-card.active {
+    background: rgba(255, 255, 255, 0.75);
+    border-color: rgba(0, 0, 0, 0.06);
+  }
+
+  .thread-card.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--accent);
+  }
+
+  .thread-card strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #d4d4d4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  body[data-theme="light"] .thread-card strong {
+    color: #181818;
+  }
+
+  .thread-card span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.45;
+  }
+
+  .main {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #0a0a0a;
+  }
+
+  body[data-theme="light"] .main {
+    background: #fbfaf8;
+  }
+
+  .main-header {
+    padding: 22px 24px 18px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid #111;
+  }
+
+  body[data-theme="light"] .main-header,
+  body[data-theme="light"] .control-bar,
+  body[data-theme="light"] .composer {
+    border-color: rgba(0, 0, 0, 0.08);
+  }
+
+  .main-header h2 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-shadow: 1px 0 0 rgba(255, 0, 60, 0.18), -1px 0 0 rgba(0, 228, 255, 0.18);
+  }
+
+  .main-header p {
+    margin: 0;
+    color: #444;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  body[data-theme="light"] .main-header p {
+    color: #8a817a;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-btn {
+    padding: 8px 12px;
+    border-radius: 0;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--ink);
+    font: 500 10px "IBM Plex Mono", monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  body[data-theme="light"] .toolbar-btn {
+    border-color: rgba(0, 0, 0, 0.08);
+    background: rgba(255, 255, 255, 0.8);
+  }
+
+  .control-bar {
+    padding: 12px 24px;
+    border-bottom: 1px solid #111;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .control-pill,
+  .select-wrap select {
+    border-radius: 4px;
+    border: 1px solid #1a1a1a;
+    background: #111;
+    color: var(--ink);
+    padding: 4px 10px;
+    font: 500 11px "IBM Plex Mono", monospace;
+  }
+
+  body[data-theme="light"] .control-pill,
+  body[data-theme="light"] .select-wrap select,
+  body[data-theme="light"] .thread-toggle,
+  body[data-theme="light"] .theme-toggle {
+    border-color: rgba(0, 0, 0, 0.08);
+    background: rgba(255, 255, 255, 0.8);
+    color: #111;
+  }
+
+  .select-wrap {
+    position: relative;
+  }
+
+  .select-wrap select {
+    appearance: none;
+    min-width: 180px;
+    cursor: pointer;
+  }
+
+  .thread-toggle {
+    padding: 8px 12px;
+    border-radius: 0;
+    border: 1px solid #1a1a1a;
+    background: #111;
+    font: 500 10px "IBM Plex Mono", monospace;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .thread-toggle.active {
+    background: rgba(255, 0, 60, 0.16);
+    color: var(--accent);
+    border-color: rgba(255, 0, 60, 0.28);
+  }
+
+  .theme-toggle {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #1a1a1a;
+    background: #111;
+    color: var(--ink);
+    cursor: pointer;
+    font: 500 14px "IBM Plex Mono", monospace;
+    line-height: 1;
+  }
+
+  .messages {
+    min-height: 0;
+    overflow: auto;
+    padding: 24px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .empty {
+    margin: auto 0;
+    display: grid;
+    gap: 14px;
+    max-width: 720px;
+  }
+
+  .empty h3 {
+    margin: 0;
+    font-size: clamp(34px, 5vw, 60px);
+    line-height: 0.95;
+    letter-spacing: -0.07em;
+  }
+
+  .empty p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  .starter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .starter {
+    padding: 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .starter strong {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .starter span {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .message {
+    max-width: 85%;
+    display: grid;
+    gap: 8px;
+  }
+
+  .message.user {
+    align-self: flex-end;
+  }
+
+  .message.assistant,
+  .message.system {
+    align-self: flex-start;
+  }
+
+  .message-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #444;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .bubble {
+    padding: 16px 20px;
+    border-radius: 12px 12px 12px 2px;
+    border: 1px solid #161616;
+    background: var(--assistant);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #9a9a9a;
+    font-size: 13px;
+  }
+
+  body[data-theme="light"] .bubble {
+    border-color: rgba(0, 0, 0, 0.08);
+    color: #3a3632;
+  }
+
+  .message.user .bubble {
+    background: rgba(255, 0, 60, 0.07);
+    border-color: rgba(255, 0, 60, 0.16);
+    border-radius: 12px 12px 2px 12px;
+    color: #cccccc;
+  }
+
+  .message.assistant .message-meta span:first-child {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .message.system .bubble {
+    background: rgba(255,255,255,0.06);
+    color: var(--ink);
+  }
+
+  body[data-theme="light"] .message.system .bubble {
+    background: rgba(0, 0, 0, 0.03);
+    color: #111;
+  }
+
+  .message-stats {
+    font: 500 11px "IBM Plex Mono", monospace;
+    color: var(--muted);
+  }
+
+  .composer {
+    flex-shrink: 0;
+    border-top: 1px solid #111;
+    padding: 16px 24px 20px;
+    background: rgba(4, 4, 5, 0.98);
+  }
+
+  body[data-theme="light"] .composer {
+    background: rgba(248, 245, 241, 0.98);
+  }
+
+  .composer-box {
+    border-radius: 12px;
+    border: 1px solid #161616;
+    background: #0d0d0d;
+    padding: 12px 16px;
+    display: grid;
+    gap: 12px;
+  }
+
+  body[data-theme="light"] .composer-box {
+    border-color: rgba(0, 0, 0, 0.08);
+    background: rgba(255, 255, 255, 0.9);
+  }
+
+  .composer-box.is-dropping {
+    border-color: rgba(0, 0, 0, 0.2);
+    box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.04);
+  }
+
+  .composer-top,
+  .composer-bottom,
+  .attachments-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .hint {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .composer textarea {
+    width: 100%;
+    min-height: 48px;
+    max-height: 180px;
+    resize: vertical;
+    border: none;
+    background: transparent;
+    outline: none;
+    color: #bbbbbb;
+    font: 500 13px/1.6 "IBM Plex Mono", monospace;
+  }
+
+  body[data-theme="light"] .composer textarea {
+    color: #222;
+  }
+
+  .attach-label,
+  .send-btn,
+  .agent-btn {
+    padding: 8px 14px;
+    border-radius: 0;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 11px;
+  }
+
+  .attach-label,
+  .agent-btn {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--ink);
+  }
+
+  body[data-theme="light"] .attach-label,
+  body[data-theme="light"] .agent-btn {
+    border-color: rgba(0, 0, 0, 0.08);
+    background: rgba(255, 255, 255, 0.8);
+  }
+
+  .send-btn {
+    background: var(--accent);
+    color: #0a0a0a;
+  }
+
+  .attachment-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .attachment-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 0;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+  }
+
+  body[data-theme="light"] .attachment-pill {
+    border-color: rgba(0, 0, 0, 0.08);
+    background: rgba(255, 255, 255, 0.75);
+  }
+
+  .sidebar-footer {
+    padding: 12px 16px;
+    border-top: 1px solid #111;
+    background: #060606;
+  }
+
+  body[data-theme="light"] .sidebar-footer {
+    border-top-color: rgba(0, 0, 0, 0.08);
+    background: #ebe6e1;
+  }
+
+  .sidebar-footer .online {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 10px;
+    color: #444;
+    letter-spacing: 0.1em;
+  }
+
+  .sidebar-footer .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #00ff6a;
+    box-shadow: 0 0 8px rgba(0, 255, 106, 0.3);
+    animation: pulse 2s infinite;
+  }
+
+  .sidebar-footer .meta {
+    font-size: 10px;
+    color: #2a2a2a;
+    line-height: 1.6;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.8; }
+  }
+
+  .attachment-pill strong {
+    display: block;
+    font-size: 13px;
+  }
+
+  .attachment-pill span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .attachment-pill button {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 1080px) {
+    .app {
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+    .sidebar {
+      order: 2;
+      min-height: 180px;
+    }
+    .main {
+      min-height: 0;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .app {
+      padding: 12px;
+      gap: 12px;
+    }
+    .main-header, .control-bar, .messages, .composer {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .main-header {
+      flex-direction: column;
+    }
+    .header-actions, .control-group, .composer-top, .composer-bottom {
+      width: 100%;
+    }
+    .header-actions .toolbar-btn,
+    .composer-bottom .agent-btn,
+    .composer-bottom .send-btn {
+      flex: 1 1 0;
+    }
+    .starter-grid {
+      grid-template-columns: 1fr;
+    }
+    .message {
+      max-width: 100%;
+    }
+    .composer textarea {
+      min-height: 90px;
+      font-size: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel sidebar">
+    <section class="brand">
+      <img class="brand-logo dark" src="glitch-logo-with-tagline.svg" alt="Glitch">
+      <img class="brand-logo light" src="glitch-logo-with-tagline-light.svg" alt="Glitch">
+    </section>
+
+    <div style="padding: 16px 16px 8px;">
+      <button class="new-thread-btn" id="newThreadBtn" type="button">+ new thread</button>
+    </div>
+
+    <div class="thread-list" id="threadList"></div>
+
+    <div class="sidebar-footer">
+      <div class="online">
+        <span class="dot"></span>
+        <span>system online</span>
+      </div>
+      <div class="meta">
+        <div id="sidebarModelMeta">qwen 9b</div>
+        <div id="sidebarSpeedMeta">0.0 tok/s</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="panel main">
+    <header class="main-header">
+      <div>
+        <h2 id="threadTitle">New Thread</h2>
+        <p id="threadSubtitle">n0 cl0ud. just s1licon.</p>
+      </div>
+      <div class="header-actions">
+        <button class="toolbar-btn" id="renameThreadBtn" type="button">Rename</button>
+        <button class="toolbar-btn" id="clearThreadBtn" type="button">Clear</button>
+      </div>
+    </header>
+
+    <section class="control-bar">
+      <div class="control-group">
+        <div class="control-pill" id="statusPill">Checking…</div>
+        <div class="control-pill" id="speedPill">0.0 tok/s</div>
+        <div class="control-pill" id="resumePill">Cold</div>
+      </div>
+      <div class="control-group">
+        <div class="select-wrap">
+          <select id="modelSelect"></select>
+        </div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light mode">◐</button>
+        <button class="thread-toggle active" id="browseToggle" type="button">Browse On</button>
+      </div>
+    </section>
+
+    <section class="messages" id="messages"></section>
+
+    <footer class="composer">
+      <div class="composer-box" id="composerBox">
+        <div class="composer-top">
+          <div class="hint" id="helperText">Press Enter to send. Shift+Enter for a new line.</div>
+          <div class="hint" id="modelHint">Model: —</div>
+        </div>
+
+        <div class="attachments-bar">
+          <label class="attach-label" for="filePicker">Attach files</label>
+          <input id="filePicker" type="file" multiple hidden>
+          <div class="hint">Drop or pick files.</div>
+        </div>
+
+        <div class="attachment-list" id="attachmentList"></div>
+
+        <textarea id="composer" placeholder="Message Glitch"></textarea>
+
+        <div class="composer-bottom">
+          <button class="agent-btn" id="agentBtn" type="button">Agent</button>
+          <button class="send-btn" id="sendBtn" type="button">Send</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<script>
+const STATUS_URL = `${window.location.origin}/api/status`;
+const CHAT_URL = `${window.location.origin}/api/chat`;
+const AGENT_URL = `${window.location.origin}/api/agent`;
+const SWAP_URL = `${window.location.origin}/api/swap`;
+const STORAGE_KEY = 'orbit-chat-state-v1';
+const DIRECT_CHAT_SYSTEM_PROMPT = 'Answer directly. Do not output your reasoning, thinking process, or step-by-step analysis. Think silently and return only the final answer to the user.';
+
+const AGENT_KEYWORDS = [
+  'weather', 'forecast', 'temperature', 'rain', 'snow',
+  'news', 'latest', 'search', 'look up', 'google',
+  'who won', 'score', 'standings', 'schedule', 'next game',
+  'stock', 'crypto', 'bitcoin', 'today', 'tomorrow', 'yesterday',
+  'website', 'site', 'domain', 'url', 'review', 'analyze', 'check'
+];
+
+const threadListEl = document.getElementById('threadList');
+const messagesEl = document.getElementById('messages');
+const threadTitleEl = document.getElementById('threadTitle');
+const threadSubtitleEl = document.getElementById('threadSubtitle');
+const modelSelectEl = document.getElementById('modelSelect');
+const browseToggleEl = document.getElementById('browseToggle');
+const themeToggleEl = document.getElementById('themeToggle');
+const statusPillEl = document.getElementById('statusPill');
+const speedPillEl = document.getElementById('speedPill');
+const resumePillEl = document.getElementById('resumePill');
+const modelHintEl = document.getElementById('modelHint');
+const helperTextEl = document.getElementById('helperText');
+const sidebarModelMetaEl = document.getElementById('sidebarModelMeta');
+const sidebarSpeedMetaEl = document.getElementById('sidebarSpeedMeta');
+const composerEl = document.getElementById('composer');
+const attachmentListEl = document.getElementById('attachmentList');
+const filePickerEl = document.getElementById('filePicker');
+const composerBoxEl = document.getElementById('composerBox');
+
+let appState = {
+  currentThreadId: null,
+  threads: [],
+  models: [],
+  backendOnline: false,
+  currentModel: '',
+  lastSpeed: 0,
+  lastResume: null,
+  theme: 'dark',
+};
+let attachments = [];
+const DEFAULT_HELPER_TEXT = 'Press Enter to send. Shift+Enter for a new line.';
+
+function uid() {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    currentThreadId: appState.currentThreadId,
+    threads: appState.threads,
+    theme: appState.theme,
+  }));
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    appState.currentThreadId = parsed.currentThreadId || null;
+    appState.threads = Array.isArray(parsed.threads) ? parsed.threads : [];
+    appState.theme = parsed.theme === 'light' ? 'light' : 'dark';
+  } catch {}
+}
+
+function applyTheme() {
+  document.body.dataset.theme = appState.theme === 'light' ? 'light' : 'dark';
+  themeToggleEl.textContent = appState.theme === 'light' ? '◑' : '◐';
+  themeToggleEl.setAttribute('aria-label', appState.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+}
+
+function currentThread() {
+  return appState.threads.find((thread) => thread.id === appState.currentThreadId) || null;
+}
+
+function createThread(title = 'New Thread') {
+  const thread = {
+    id: uid(),
+    title,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    model: appState.currentModel || '9b',
+    browsing: true,
+    messages: [],
+  };
+  appState.threads.unshift(thread);
+  appState.currentThreadId = thread.id;
+  saveState();
+  return thread;
+}
+
+function ensureThread() {
+  if (!appState.threads.length) createThread();
+  if (!currentThread()) appState.currentThreadId = appState.threads[0].id;
+}
+
+function threadPreview(thread) {
+  const last = [...thread.messages].reverse().find((message) => message.role === 'user' || message.role === 'assistant');
+  return last ? last.content.slice(0, 64) : 'Empty thread';
+}
+
+function threadTime(thread) {
+  return new Date(thread.updatedAt || thread.createdAt).toLocaleTimeString([], {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+function renderThreadList() {
+  threadListEl.innerHTML = appState.threads.map((thread) => `
+    <button class="thread-card ${thread.id === appState.currentThreadId ? 'active' : ''}" data-thread-id="${thread.id}">
+      <strong>${thread.title}</strong>
+      <span>${threadTime(thread)}</span>
+    </button>
+  `).join('');
+}
+
+function renderHeader() {
+  const thread = currentThread();
+  if (!thread) return;
+  threadTitleEl.textContent = thread.title;
+  threadSubtitleEl.textContent = thread.browsing
+    ? 'web on'
+    : 'local only';
+  browseToggleEl.classList.toggle('active', thread.browsing);
+  browseToggleEl.textContent = thread.browsing ? 'Browse On' : 'Browse Off';
+  modelSelectEl.value = thread.model;
+}
+
+function setHelperText(text) {
+  helperTextEl.textContent = text || DEFAULT_HELPER_TEXT;
+}
+
+function humanDate(ts) {
+  return new Date(ts).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+}
+
+function messageStats(message) {
+  const parts = [];
+  if (message.method) parts.push(message.method);
+  if (message.resumeSource) parts.push(message.resumeSource === 'turbo' ? 'turbo resume' : 'resumed');
+  if (typeof message.resumeSavedMs === 'number' && message.resumeSavedMs > 0) parts.push(`saved ${(message.resumeSavedMs / 1000).toFixed(2)}s`);
+  if (typeof message.speed === 'number' && message.speed > 0) parts.push(`${message.speed.toFixed(1)} tok/s`);
+  if (typeof message.tokens === 'number' && message.tokens > 0) parts.push(`${message.tokens} tok`);
+  return parts.join(' • ');
+}
+
+function applyResumeStats(context) {
+  appState.lastResume = context || null;
+  if (!context || !context.resumed) {
+    resumePillEl.textContent = 'Cold';
+    return;
+  }
+  if (context.source === 'turbo') {
+    const ratio = context.turbo_ratio ? `${context.turbo_ratio.toFixed(1)}x` : 'turbo';
+    resumePillEl.textContent = `Turbo ${ratio}`;
+    return;
+  }
+  if (typeof context.estimated_saved_ms === 'number' && context.estimated_saved_ms > 0) {
+    resumePillEl.textContent = `Saved ${(context.estimated_saved_ms / 1000).toFixed(2)}s`;
+    return;
+  }
+  resumePillEl.textContent = 'Resumed';
+}
+
+function renderMessages() {
+  const thread = currentThread();
+  if (!thread) return;
+
+  if (!thread.messages.length) {
+    messagesEl.innerHTML = `
+      <div class="empty">
+        <h3>Glitch is live.</h3>
+        <p>n0 cl0ud. just s1licon.</p>
+        <div class="starter-grid">
+          <button class="starter" data-starter="Summarize what this local stack can do right now.">
+            <strong>Status</strong>
+            <span>Check the stack.</span>
+          </button>
+          <button class="starter" data-starter="What is the weather in San Francisco today?">
+            <strong>Weather</strong>
+            <span>Test browse mode.</span>
+          </button>
+          <button class="starter" data-starter="Explain this repo architecture in plain English.">
+            <strong>Repo</strong>
+            <span>Explain the repo.</span>
+          </button>
+          <button class="starter" data-starter="Give me three next improvements for Glitch.">
+            <strong>Next</strong>
+            <span>Suggest improvements.</span>
+          </button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  messagesEl.innerHTML = thread.messages.map((message) => `
+    <article class="message ${message.role}">
+      <div class="message-meta">
+        <span>${message.role === 'user' ? 'You' : message.role === 'assistant' ? 'Glitch' : 'System'}</span>
+        <span>${humanDate(message.createdAt)}</span>
+      </div>
+      <div class="bubble">${escapeHtml(message.content)}</div>
+      <div class="message-stats">${escapeHtml(messageStats(message))}</div>
+    </article>
+  `).join('');
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function renderAttachments() {
+  attachmentListEl.innerHTML = attachments.map((file, index) => `
+    <div class="attachment-pill">
+      <div>
+        <strong>${file.name}</strong>
+        <span>${file.kind} • ${humanSize(file.size)}</span>
+      </div>
+      <button type="button" data-remove="${index}">×</button>
+    </div>
+  `).join('');
+}
+
+function humanSize(size) {
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+async function readAttachment(file) {
+  const item = {
+    name: file.name,
+    size: file.size,
+    kind: file.type.startsWith('image/') ? 'image' : 'file',
+    mimeType: file.type || 'unknown',
+    content: '',
+  };
+  const looksText = file.type.startsWith('text/')
+    || /\.(txt|md|json|js|ts|tsx|jsx|py|rb|go|java|swift|html|css|yml|yaml|csv|log)$/i.test(file.name);
+  if (looksText && file.size <= 250000) {
+    item.kind = 'text';
+    item.content = await file.text();
+  }
+  return item;
+}
+
+async function addFiles(fileList) {
+  const loaded = await Promise.all(Array.from(fileList || []).slice(0, 6).map(readAttachment));
+  attachments = [...attachments, ...loaded].slice(0, 6);
+  renderAttachments();
+}
+
+function attachmentContext() {
+  if (!attachments.length) return '';
+  return attachments.map((item) => {
+    if (item.content) {
+      return `File: ${item.name}\nType: ${item.mimeType}\nContent:\n${item.content}`;
+    }
+    return `File: ${item.name}\nType: ${item.mimeType}\nNote: binary or non-text attachment`;
+  }).join('\n\n---\n\n');
+}
+
+function autoGrow() {
+  composerEl.style.height = '0px';
+  composerEl.style.height = Math.min(composerEl.scrollHeight, 240) + 'px';
+}
+
+function shouldUseAgent(text, thread) {
+  if (!thread?.browsing || !appState.backendOnline) return false;
+  const lower = text.toLowerCase();
+  if (/(https?:\/\/[^\s]+|(?:[a-z0-9-]+\.)+[a-z]{2,})(?:\/[^\s]*)?/i.test(text)) return true;
+  return AGENT_KEYWORDS.some((keyword) => lower.includes(keyword));
+}
+
+async function refreshStatus() {
+  try {
+    const res = await fetch(STATUS_URL, {signal: AbortSignal.timeout(2500)});
+    if (!res.ok) throw new Error('status failed');
+    const data = await res.json();
+    appState.backendOnline = true;
+    appState.models = Array.isArray(data.models) ? data.models : [];
+    appState.currentModel = data.model || appState.currentModel;
+    statusPillEl.textContent = 'Online';
+    modelHintEl.textContent = data.name || data.model || 'Local model';
+    sidebarModelMetaEl.textContent = (data.name || data.model || 'local model').toLowerCase();
+    if (appState.models.length) {
+      modelSelectEl.innerHTML = appState.models.map((model) => `
+        <option value="${model.id}">${model.label} — ${model.description}</option>
+      `).join('');
+    }
+    if (!appState.threads.length) createThread();
+    appState.threads.forEach((thread) => {
+      if (!thread.model || !appState.models.some((model) => model.id === thread.model)) {
+        thread.model = appState.currentModel || appState.models[0]?.id || '9b';
+      }
+    });
+    saveState();
+  } catch {
+    appState.backendOnline = false;
+    statusPillEl.textContent = 'Backend unavailable';
+    modelHintEl.textContent = 'Backend unavailable';
+    sidebarModelMetaEl.textContent = 'offline';
+  }
+  renderThreadList();
+  renderHeader();
+}
+
+function appendMessage(role, content, extra = {}) {
+  const thread = currentThread();
+  if (!thread) return null;
+  const message = {
+    id: uid(),
+    role,
+    content,
+    createdAt: Date.now(),
+    speed: extra.speed || 0,
+    tokens: extra.tokens || 0,
+    method: extra.method || '',
+    resumeSource: extra.resumeSource || '',
+    resumeSavedMs: extra.resumeSavedMs || 0,
+  };
+  thread.messages.push(message);
+  thread.updatedAt = Date.now();
+  if (role === 'user' && thread.title === 'New Thread') {
+    thread.title = content.slice(0, 32) || 'New Thread';
+  }
+  saveState();
+  renderThreadList();
+  renderHeader();
+  renderMessages();
+  return message;
+}
+
+function updateLastAssistant(content, extra = {}) {
+  const thread = currentThread();
+  if (!thread) return;
+  const msg = [...thread.messages].reverse().find((entry) => entry.role === 'assistant' || entry.role === 'system');
+  if (!msg) return;
+  msg.content = content;
+  if (typeof extra.speed === 'number') msg.speed = extra.speed;
+  if (typeof extra.tokens === 'number') msg.tokens = extra.tokens;
+  if (extra.method) msg.method = extra.method;
+  if (extra.resumeSource) msg.resumeSource = extra.resumeSource;
+  if (typeof extra.resumeSavedMs === 'number') msg.resumeSavedMs = extra.resumeSavedMs;
+  saveState();
+  renderMessages();
+}
+
+async function switchModel(target) {
+  if (!target || target === appState.currentModel) return;
+  appendMessage('system', `Switching model to ${target}…`);
+  try {
+    const res = await fetch(SWAP_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({model: target}),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || data.message || 'swap failed');
+    appState.currentModel = target;
+    currentThread().model = target;
+    updateLastAssistant(data.message, {method: 'model'});
+    await refreshStatus();
+  } catch (error) {
+    updateLastAssistant(`Model switch failed: ${error.message}`, {method: 'model'});
+  }
+}
+
+async function sendMessage(forceAgent = false) {
+  const thread = currentThread();
+  const text = composerEl.value.trim();
+  if (!thread || !text) return;
+
+  const context = attachmentContext();
+  const outboundText = context ? `${text}\n\nAttached context:\n${context}` : text;
+  appendMessage('user', text);
+  appendMessage('assistant', 'Thinking…', {method: forceAgent ? 'agent' : 'chat'});
+  setHelperText('Thinking');
+  composerEl.value = '';
+  autoGrow();
+
+  const useAgent = forceAgent || shouldUseAgent(text, thread);
+
+  try {
+    if (thread.model !== appState.currentModel) {
+      await switchModel(thread.model);
+    }
+
+    if (useAgent) {
+      const res = await fetch(AGENT_URL, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          message: outboundText,
+          session: thread.id,
+          preferences: {web_browsing: thread.browsing},
+        }),
+      });
+      const data = await res.json();
+      applyResumeStats(data.context);
+      updateLastAssistant(data.response || data.error || 'No response', {
+        method: data.method || 'agent',
+        speed: data.speed || 0,
+        tokens: (data.response || '').trim().split(/\s+/).filter(Boolean).length,
+      });
+      appState.lastSpeed = data.speed || 0;
+    } else {
+      const res = await fetch(CHAT_URL, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          model: 'local',
+          thread_id: thread.id,
+          messages: [{role: 'system', content: DIRECT_CHAT_SYSTEM_PROMPT}, ...thread.messages
+            .filter((m) => m.role === 'user' || m.role === 'assistant')
+            .slice(0, -1)
+            .map((m) => ({role: m.role, content: m.content})), {role: 'user', content: outboundText}],
+          max_tokens: 2000,
+          temperature: 0.7,
+          stream: true,
+        }),
+      });
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        const reply = data.choices?.[0]?.message?.content || data.response || '';
+        const speed = data.timings?.predicted_per_second || 0;
+        applyResumeStats(data.context);
+        updateLastAssistant(reply || '(empty response)', {
+          method: 'chat',
+          speed,
+          tokens: data.usage?.completion_tokens || reply.trim().split(/\s+/).filter(Boolean).length,
+          resumeSource: data.context?.resumed ? data.context.source : '',
+          resumeSavedMs: data.context?.estimated_saved_ms || 0,
+        });
+        appState.lastSpeed = speed;
+      } else {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let full = '';
+        let finalSpeed = 0;
+        let finalTokens = 0;
+        let finalContext = null;
+        while (true) {
+          const {done, value} = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, {stream: true});
+          while (buffer.includes('\n')) {
+            const idx = buffer.indexOf('\n');
+            const line = buffer.slice(0, idx).trim();
+            buffer = buffer.slice(idx + 1);
+            if (!line.startsWith('data: ')) continue;
+            const raw = line.slice(6);
+            if (raw === '[DONE]') continue;
+            try {
+              const payload = JSON.parse(raw);
+              if (payload.type === 'status') {
+                setHelperText(payload.phase || 'Thinking');
+                continue;
+              }
+              const token = payload.choices?.[0]?.delta?.content || '';
+              finalSpeed = payload.timings?.predicted_per_second || finalSpeed;
+              finalTokens = payload.usage?.completion_tokens || finalTokens;
+              finalContext = payload.context || finalContext;
+              if (token) {
+                setHelperText('Answering');
+                full += token;
+                updateLastAssistant(full, {method: 'stream'});
+              }
+            } catch {}
+          }
+        }
+        applyResumeStats(finalContext);
+        updateLastAssistant(full || '(empty response)', {
+          method: 'stream',
+          speed: finalSpeed,
+          tokens: finalTokens || full.trim().split(/\s+/).filter(Boolean).length,
+          resumeSource: finalContext?.resumed ? finalContext.source : '',
+          resumeSavedMs: finalContext?.estimated_saved_ms || 0,
+        });
+        appState.lastSpeed = finalSpeed;
+      }
+    }
+    speedPillEl.textContent = `${(appState.lastSpeed || 0).toFixed(1)} tok/s`;
+    sidebarSpeedMetaEl.textContent = `${(appState.lastSpeed || 0).toFixed(1)} tok/s`;
+    attachments = [];
+    renderAttachments();
+    saveState();
+    setHelperText('');
+  } catch (error) {
+    updateLastAssistant(`Request failed: ${error.message}`, {method: 'error'});
+    setHelperText('Request failed');
+  }
+}
+
+function bindUI() {
+  document.getElementById('newThreadBtn').addEventListener('click', () => {
+    createThread();
+    renderThreadList();
+    renderHeader();
+    renderMessages();
+  });
+
+  document.getElementById('renameThreadBtn').addEventListener('click', () => {
+    const thread = currentThread();
+    if (!thread) return;
+    const next = prompt('Rename thread', thread.title);
+    if (!next) return;
+    thread.title = next.trim() || thread.title;
+    saveState();
+    renderThreadList();
+    renderHeader();
+  });
+
+  document.getElementById('clearThreadBtn').addEventListener('click', () => {
+    const thread = currentThread();
+    if (!thread) return;
+    thread.messages = [];
+    saveState();
+    renderMessages();
+  });
+
+  threadListEl.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-thread-id]');
+    if (!button) return;
+    appState.currentThreadId = button.dataset.threadId;
+    saveState();
+    renderThreadList();
+    renderHeader();
+    renderMessages();
+  });
+
+  modelSelectEl.addEventListener('change', () => {
+    const thread = currentThread();
+    if (!thread) return;
+    thread.model = modelSelectEl.value;
+    saveState();
+    renderHeader();
+  });
+
+  browseToggleEl.addEventListener('click', () => {
+    const thread = currentThread();
+    if (!thread) return;
+    thread.browsing = !thread.browsing;
+    saveState();
+    renderHeader();
+  });
+
+  themeToggleEl.addEventListener('click', () => {
+    appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+    applyTheme();
+    saveState();
+  });
+
+  document.getElementById('sendBtn').addEventListener('click', () => sendMessage(false));
+  document.getElementById('agentBtn').addEventListener('click', () => sendMessage(true));
+
+  composerEl.addEventListener('input', autoGrow);
+  composerEl.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage(false);
+    }
+  });
+
+  filePickerEl.addEventListener('change', async (event) => {
+    await addFiles(event.target.files);
+    filePickerEl.value = '';
+  });
+
+  attachmentListEl.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-remove]');
+    if (!button) return;
+    attachments.splice(Number(button.dataset.remove), 1);
+    renderAttachments();
+  });
+
+  ['dragenter', 'dragover'].forEach((type) => {
+    composerBoxEl.addEventListener(type, (event) => {
+      event.preventDefault();
+      composerBoxEl.classList.add('is-dropping');
+    });
+  });
+
+  ['dragleave', 'dragend', 'drop'].forEach((type) => {
+    composerBoxEl.addEventListener(type, async (event) => {
+      event.preventDefault();
+      if (type === 'drop' && event.dataTransfer?.files?.length) {
+        await addFiles(event.dataTransfer.files);
+      }
+      composerBoxEl.classList.remove('is-dropping');
+    });
+  });
+
+  messagesEl.addEventListener('click', (event) => {
+    const starter = event.target.closest('[data-starter]');
+    if (!starter) return;
+    composerEl.value = starter.dataset.starter;
+    autoGrow();
+    sendMessage(false);
+  });
+}
+
+async function boot() {
+  loadState();
+  applyTheme();
+  ensureThread();
+  bindUI();
+  await refreshStatus();
+  renderThreadList();
+  renderHeader();
+  renderMessages();
+  autoGrow();
+  setHelperText('');
+  composerEl.focus();
+}
+
+boot();
+</script>
+</body>
+</html>

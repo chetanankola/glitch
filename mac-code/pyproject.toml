@@ -1,0 +1,14 @@
+[project]
+name = "mac-code"
+version = "0.1.0"
+description = "Local Mac-native coding agent with llama.cpp and MLX backends"
+requires-python = ">=3.10"
+dependencies = [
+    "ddgs>=9.0.0",
+    "huggingface-hub>=0.30.0",
+    "mlx-lm>=0.28.0",
+    "rich>=14.0.0",
+]
+
+[tool.uv]
+package = false

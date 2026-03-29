@@ -1,0 +1,28 @@
+<svg width="400" height="100" viewBox="0 0 400 100" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @keyframes glitchTop { 0%,87% { transform: translate(0,0); clip-path: inset(0 0 50% 0); } 88% { transform: translate(8px,-3px); clip-path: inset(0 0 50% 0); } 90% { transform: translate(-5px,2px); clip-path: inset(0 0 60% 0); } 92% { transform: translate(4px,0); clip-path: inset(10% 0 50% 0); } 94% { transform: translate(0,0); clip-path: inset(0 0 50% 0); } 100% { transform: translate(0,0); clip-path: inset(0 0 50% 0); } }
+    @keyframes glitchBot { 0%,87% { transform: translate(0,0); clip-path: inset(50% 0 0 0); } 88% { transform: translate(-6px,2px); clip-path: inset(50% 0 0 0); } 90% { transform: translate(7px,-1px); clip-path: inset(40% 0 0 0); } 92% { transform: translate(-3px,0); clip-path: inset(50% 0 0 0); } 94% { transform: translate(0,0); clip-path: inset(50% 0 0 0); } 100% { transform: translate(0,0); clip-path: inset(50% 0 0 0); } }
+    @keyframes rgbSplit { 0%,85% { opacity: 0; } 88% { opacity: 0.7; } 94% { opacity: 0.7; } 95% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes scanBar { 0%,85% { opacity: 0; } 88% { opacity: 0.5; } 94% { opacity: 0.3; } 95% { opacity: 0; } 100% { opacity: 0; } }
+    .logo { font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace; font-size: 72px; font-weight: 700; letter-spacing: 0.12em; }
+    .stable { fill: #e8e8e8; }
+    .glitch-i-top { fill: #e8e8e8; animation: glitchTop 3s infinite; }
+    .glitch-i-bot { fill: #e8e8e8; animation: glitchBot 3s infinite; }
+    .red-ghost { fill: #ff003c; animation: rgbSplit 3s infinite; }
+    .cyan-ghost { fill: #00e4ff; animation: rgbSplit 3s infinite 0.05s; }
+    .scan { fill: #ff003c; animation: scanBar 3s infinite; }
+  </style>
+  <rect width="400" height="100" fill="#0a0a0a" rx="8"/>
+  <g transform="translate(28, 76)">
+    <text class="logo stable">GL</text>
+    <g transform="translate(126, 0)">
+      <text class="logo red-ghost" x="-4" y="-3">I</text>
+      <text class="logo cyan-ghost" x="4" y="3">I</text>
+      <text class="logo glitch-i-top">I</text>
+      <text class="logo glitch-i-bot">I</text>
+      <rect class="scan" x="-2" y="-58" width="42" height="5" rx="1"/>
+      <rect class="scan" x="-2" y="-10" width="42" height="3" rx="1" opacity="0.3"/>
+    </g>
+    <text class="logo stable" x="166" y="0">TCH</text>
+  </g>
+</svg>
