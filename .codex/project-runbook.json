@@ -1,16 +1,60 @@
 {
   "version": 1,
   "title": "Local llm - with turboquant Runbook",
-  "summary": "Project operating runbook governed by Codex Command Center. Read .codex/project-governance.json before backend or infrastructure changes.",
-  "primaryActionID": "review-governance",
+  "summary": "Managed local LLM stack backed by MLX and a browser chat UI. Governance lives in .codex/project-governance.json.",
+  "primaryActionID": "start-local-llm-stack",
   "actions": [
     {
       "id": "review-governance",
       "title": "Review Governance",
-      "subtitle": "Inspect the project governance and runbook before changing services.",
+      "subtitle": "Inspect governance and service registration before changing backend behavior.",
       "icon": "doc.text",
       "kind": "shell",
-      "command": "cat .codex/project-governance.json && printf '\n\n' && cat .codex/project-runbook.json",
+      "command": "cat .codex/project-governance.json && printf '\\n\\n' && cat .codex/project-runbook.json",
+      "timeoutMs": 15000,
+      "executionMode": "direct-then-codex",
+      "showInQuickActions": false
+    },
+    {
+      "id": "start-local-llm-stack",
+      "title": "Start Local LLM Stack",
+      "subtitle": "Starts the 9B MLX engine on :8014 and the browser UI on :8015.",
+      "icon": "play.circle",
+      "kind": "shell",
+      "command": "cd '/Users/chetanankola/src/Local llm - with turboquant/mac-code' && pids=$(lsof -ti tcp:8014 tcp:8015 2>/dev/null || true); if [ -n \"$pids\" ]; then kill $pids; sleep 1; fi && source .venv/bin/activate && nohup python mlx/mlx_engine.py --model 9b --port 8014 >/tmp/local_llm_mlx.log 2>&1 < /dev/null & sleep 2 && nohup env LLAMA_URL=http://127.0.0.1:8014 MAC_CODE_WEB_PORT=8015 python web/server.py >/tmp/local_llm_web.log 2>&1 < /dev/null &",
+      "timeoutMs": 10000,
+      "executionMode": "direct-then-codex",
+      "showInQuickActions": true
+    },
+    {
+      "id": "restart-local-llm-stack",
+      "title": "Restart Local LLM Stack",
+      "subtitle": "Restarts the 9B MLX engine and browser UI.",
+      "icon": "arrow.clockwise.circle",
+      "kind": "shell",
+      "command": "cd '/Users/chetanankola/src/Local llm - with turboquant/mac-code' && pids=$(lsof -ti tcp:8014 tcp:8015 2>/dev/null || true); if [ -n \"$pids\" ]; then kill $pids; sleep 1; fi && source .venv/bin/activate && nohup python mlx/mlx_engine.py --model 9b --port 8014 >/tmp/local_llm_mlx.log 2>&1 < /dev/null & sleep 2 && nohup env LLAMA_URL=http://127.0.0.1:8014 MAC_CODE_WEB_PORT=8015 python web/server.py >/tmp/local_llm_web.log 2>&1 < /dev/null &",
+      "timeoutMs": 15000,
+      "executionMode": "direct-then-codex",
+      "showInQuickActions": true
+    },
+    {
+      "id": "stop-local-llm-stack",
+      "title": "Stop Local LLM Stack",
+      "subtitle": "Stops the MLX engine and browser UI.",
+      "icon": "stop.circle",
+      "kind": "shell",
+      "command": "pids=$(lsof -ti tcp:8014 tcp:8015 2>/dev/null || true); if [ -n \"$pids\" ]; then kill $pids; fi",
+      "timeoutMs": 10000,
+      "executionMode": "direct-then-codex",
+      "showInQuickActions": true
+    },
+    {
+      "id": "show-local-llm-logs",
+      "title": "Show Local LLM Logs",
+      "subtitle": "Tails the MLX and browser service logs.",
+      "icon": "list.bullet.rectangle",
+      "kind": "shell",
+      "command": "tail -n 120 /tmp/local_llm_mlx.log /tmp/local_llm_web.log",
       "timeoutMs": 15000,
       "executionMode": "direct-then-codex",
       "showInQuickActions": false

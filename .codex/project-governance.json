@@ -5,20 +5,62 @@
   "projectType": "folder",
   "description": "Working repo for Local llm - with turboquant.",
   "managedBy": "Codex iPhone Command Center",
-  "backendMode": "none",
+  "storage": {
+    "mode": "project-local",
+    "folder": ".codex",
+    "persistsAcrossReinstall": true,
+    "rebuildInstruction": "Rescan projects or run governancectl.py update-project/update-all on any Mac that has this repo checked out."
+  },
+  "backendMode": "local-managed",
   "runbookPath": ".codex/project-runbook.json",
   "governanceRules": {
-    "sourceOfTruth": "Codex iPhone Command Center",
+    "sourceOfTruth": "Project-local .codex files indexed by Codex iPhone Command Center",
     "requiredFiles": [
       ".codex/project-runbook.json",
       ".codex/project-governance.json"
     ],
+    "persistence": "Store governance inside each project folder so app reinstalls, relay reinstalls, or moving to a different Mac can rebuild the command-center index by rescanning repos.",
     "backendLifecycle": "All local backends must be started, restarted, or stopped via Codex command center.",
     "portAllocation": "All local backend ports must be allocated from scripts/services.registry.json.",
     "codexInstruction": "Read .codex/project-runbook.json and .codex/project-governance.json before changing backend, deployment, or infrastructure.",
     "tailnetTransport": "Phone-to-Mac control happens over the user's Tailscale tailnet."
   },
-  "services": [],
+  "services": [
+    {
+      "serviceId": "local-llm-turboquant-engine",
+      "name": "Local LLM TurboQuant engine",
+      "ports": [
+        8014
+      ],
+      "tags": [
+        "backend",
+        "python",
+        "mlx",
+        "llm"
+      ],
+      "healthCheck": "curl -fsS http://127.0.0.1:8014/health >/dev/null 2>&1",
+      "startCommand": "cd '/Users/chetanankola/src/Local llm - with turboquant/mac-code' && source .venv/bin/activate && nohup python mlx/mlx_engine.py --model 9b --port 8014 >/tmp/local_llm_mlx.log 2>&1 < /dev/null &",
+      "stopCommand": "pids=$(lsof -ti tcp:8014 2>/dev/null || true); if [ -n \"$pids\" ]; then kill $pids; fi",
+      "restartCommand": "pids=$(lsof -ti tcp:8014 2>/dev/null || true); if [ -n \"$pids\" ]; then kill $pids; sleep 1; fi; cd '/Users/chetanankola/src/Local llm - with turboquant/mac-code' && source .venv/bin/activate && nohup python mlx/mlx_engine.py --model 9b --port 8014 >/tmp/local_llm_mlx.log 2>&1 < /dev/null &"
+    },
+    {
+      "serviceId": "local-llm-turboquant-web",
+      "name": "Local LLM TurboQuant web",
+      "ports": [
+        8015
+      ],
+      "tags": [
+        "web",
+        "python",
+        "llm",
+        "tailnet"
+      ],
+      "healthCheck": "curl -fsS http://127.0.0.1:8015/ >/dev/null 2>&1",
+      "startCommand": "cd '/Users/chetanankola/src/Local llm - with turboquant/mac-code' && source .venv/bin/activate && nohup env LLAMA_URL=http://127.0.0.1:8014 MAC_CODE_WEB_PORT=8015 python web/server.py >/tmp/local_llm_web.log 2>&1 < /dev/null &",
+      "stopCommand": "pids=$(lsof -ti tcp:8015 2>/dev/null || true); if [ -n \"$pids\" ]; then kill $pids; fi",
+      "restartCommand": "pids=$(lsof -ti tcp:8015 2>/dev/null || true); if [ -n \"$pids\" ]; then kill $pids; sleep 1; fi; cd '/Users/chetanankola/src/Local llm - with turboquant/mac-code' && source .venv/bin/activate && nohup env LLAMA_URL=http://127.0.0.1:8014 MAC_CODE_WEB_PORT=8015 python web/server.py >/tmp/local_llm_web.log 2>&1 < /dev/null &"
+    }
+  ],
   "codexInstructions": [
     "Read .codex/project-runbook.json before taking action.",
     "Read .codex/project-governance.json before changing backend, deployment target, or ports.",
@@ -26,5 +68,5 @@
     "If the backend moves to Cloudflare or another external platform, update backendMode and deployment notes here before changing runtime wiring."
   ],
   "runbookPresent": true,
-  "lastSyncedAt": "2026-03-26T16:17:05.337563Z"
+  "lastSyncedAt": "2026-03-29T03:49:20.792515Z"
 }
